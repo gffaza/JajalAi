@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "@project-lab/ui/styles.css";
+
+:root {
+  --background: var(--lab-bg);
+  --foreground: var(--lab-ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--lab-font-body);
+  --font-display: var(--lab-font-display);
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(61, 214, 198, 0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 0%, rgba(240, 180, 41, 0.12), transparent),
+    var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: var(--lab-font-body);
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lab-shell {
+  width: min(1100px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.lab-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+}
+
+.lab-brand {
+  font-family: var(--lab-font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lab-nav-links {
+  display: flex;
+  gap: 1rem;
+  color: var(--lab-muted);
+  font-size: 0.95rem;
+}
+
+.lab-nav-links a:hover {
+  color: var(--lab-ink);
+}
+
+.lab-hero {
+  padding: 3.5rem 0 2.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.lab-hero h1 {
+  font-family: var(--lab-font-display);
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0;
+  max-width: 14ch;
+}
+
+.lab-hero p {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--lab-muted);
+  font-size: 1.1rem;
+}
+
+.lab-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.lab-section {
+  padding: 2.5rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--lab-ink) 10%, transparent);
+}
+
+.lab-section h2 {
+  font-family: var(--lab-font-display);
+  font-size: 1.75rem;
+  margin: 0 0 0.35rem;
+}
+
+.lab-section > p {
+  margin: 0 0 1.25rem;
+  color: var(--lab-muted);
+}
+
+.lab-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.lab-experiment-link {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-radius: var(--lab-radius);
+  background: color-mix(in srgb, var(--lab-surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lab-ink) 8%, transparent);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.lab-experiment-link:hover {
+  border-color: color-mix(in srgb, var(--lab-accent) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+.lab-experiment-link h3 {
+  margin: 0;
+  font-family: var(--lab-font-display);
+  font-size: 1.2rem;
+}
+
+.lab-experiment-link p {
+  margin: 0;
+  color: var(--lab-muted);
+  font-size: 0.95rem;
+}
+
+.lab-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 36rem;
+}
+
+.lab-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--lab-muted);
+}
+
+.lab-form textarea,
+.lab-form input,
+.lab-form select {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--lab-ink) 15%, transparent);
+  background: var(--lab-bg-elevated);
+  color: var(--lab-ink);
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+}
+
+.lab-form textarea:focus-visible,
+.lab-form input:focus-visible,
+.lab-form select:focus-visible {
+  outline: 2px solid var(--lab-accent);
+  outline-offset: 1px;
+}
+
+.lab-footer {
+  padding: 2rem 0 3rem;
+  color: var(--lab-muted);
+  font-size: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--lab-ink) 10%, transparent);
+}
+
+.lab-quiz {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+}
+
+.lab-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lab-option {
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--lab-ink) 14%, transparent);
+  background: var(--lab-bg-elevated);
+  color: var(--lab-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lab-option:hover,
+.lab-option[aria-pressed="true"] {
+  border-color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 12%, var(--lab-bg-elevated));
+}
+
+.lab-progress {
+  color: var(--lab-muted);
+  font-size: 0.9rem;
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@project-lab/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"web: smoke via build\""
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/sora": "^5.3.0",
+    "@project-lab/ai": "workspace:*",
+    "@project-lab/analytics": "workspace:*",
+    "@project-lab/auth": "workspace:*",
+    "@project-lab/config": "workspace:*",
+    "@project-lab/database": "workspace:*",
+    "@project-lab/experiment-001": "workspace:*",
+    "@project-lab/payments": "workspace:*",
+    "@project-lab/rate-limit": "workspace:*",
+    "@project-lab/ui": "workspace:*",
+    "next": "16.3.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.1",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

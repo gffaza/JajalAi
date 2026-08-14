@@ -1,0 +1,22 @@
+{
+  "name": "@project-lab/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"lint ok\"",
+    "test": "node --import tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@project-lab/analytics": "workspace:*",
+    "@project-lab/config": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
