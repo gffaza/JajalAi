@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { ErrorState, Button } from "@project-lab/ui";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default function GlobalError({
   error,
@@ -11,21 +12,36 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    console.error(
+      JSON.stringify({
+        level: "error",
+        message: "global_error",
+        context: { digest: error.digest, name: error.name },
+        ts: new Date().toISOString(),
+      }),
+    );
   }, [error]);
 
   return (
     <html lang="en">
       <body style={{ background: "#0f1a17", color: "#f2f7f4", padding: "2rem" }}>
-        <ErrorState
-          title="Lab malfunction"
-          description="Something broke on our side. Try again in a moment."
-        />
-        <div style={{ marginTop: "1rem" }}>
+        <Card>
+          <p
+            style={{
+              fontFamily: "Georgia, serif",
+              fontSize: "1.25rem",
+              margin: 0,
+            }}
+          >
+            Lab malfunction
+          </p>
+          <p style={{ color: "#9bb5ab" }}>
+            Something broke on our side. Try again in a moment.
+          </p>
           <Button type="button" onClick={reset}>
             Retry
           </Button>
-        </div>
+        </Card>
       </body>
     </html>
   );

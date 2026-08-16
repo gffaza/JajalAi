@@ -1,10 +1,32 @@
+import {
+  assertProductionPersistenceReady,
+  getEnv,
+  isSupabaseConfigured,
+  __resetEnvCacheForTests,
+  type AppEnv,
+} from "./env";
+
+export type {
+  ExperimentDefinition,
+  ExperimentStatus,
+  ExperimentVisibility,
+} from "./experiment";
+export {
+  assertProductionPersistenceReady,
+  getEnv,
+  isSupabaseConfigured,
+  __resetEnvCacheForTests,
+  type AppEnv,
+};
+
 export type FeatureFlag =
   | "experiment.enabled"
   | "experiment.public"
   | "experiment.ai_enabled"
-  | "experiment.payments_enabled"
   | "idea.submission"
   | "idea.voting";
+
+export type KillSwitch = "ai" | "ideas" | "experiments" | "analytics";
 
 export interface RateLimitConfig {
   maxAiRequestsPerUser: number;
@@ -17,31 +39,31 @@ export interface RateLimitConfig {
   registeredExpensiveActionsPerDay: number;
 }
 
-function intEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (!raw) return fallback;
-  const n = Number.parseInt(raw, 10);
-  return Number.isFinite(n) ? n : fallback;
-}
-
 export function getRateLimitConfig(): RateLimitConfig {
+  const env = getEnv();
   return {
-    maxAiRequestsPerUser: intEnv("MAX_AI_REQUESTS_PER_USER", 10),
-    maxAiRequestsPerDay: intEnv("MAX_AI_REQUESTS_PER_DAY", 50),
-    maxGlobalAiRequestsPerDay: intEnv("MAX_GLOBAL_AI_REQUESTS_PER_DAY", 1000),
-    maxPayloadBytes: intEnv("MAX_PAYLOAD_BYTES", 65_536),
-    maxExperimentConcurrency: intEnv("MAX_EXPERIMENT_CONCURRENCY", 20),
-    maxExpensiveActionsPerSession: intEnv("MAX_EXPENSIVE_ACTIONS_PER_SESSION", 5),
-    anonExpensiveActionsPerDay: intEnv("ANON_EXPENSIVE_ACTIONS_PER_DAY", 3),
-    registeredExpensiveActionsPerDay: intEnv(
-      "REGISTERED_EXPENSIVE_ACTIONS_PER_DAY",
-      10,
-    ),
+    maxAiRequestsPerUser: env.MAX_AI_REQUESTS_PER_USER,
+    maxAiRequestsPerDay: env.MAX_AI_REQUESTS_PER_DAY,
+    maxGlobalAiRequestsPerDay: env.MAX_GLOBAL_AI_REQUESTS_PER_DAY,
+    maxPayloadBytes: env.MAX_PAYLOAD_BYTES,
+    maxExperimentConcurrency: env.MAX_EXPERIMENT_CONCURRENCY,
+    maxExpensiveActionsPerSession: env.MAX_EXPENSIVE_ACTIONS_PER_SESSION,
+    anonExpensiveActionsPerDay: env.ANON_EXPENSIVE_ACTIONS_PER_DAY,
+    registeredExpensiveActionsPerDay: env.REGISTERED_EXPENSIVE_ACTIONS_PER_DAY,
   };
 }
 
 export function getEnabledFeatureFlags(): Set<string> {
-  const raw = process.env.FEATURE_FLAGS ?? "experiment.enabled,idea.submission";
+  return new Set(
+    getEnv()
+      .FEATURE_FLAGS.split(",")
+      .map((f) => f.trim())
+      .filter(Boolean),
+  );
+}
+
+export function getKillSwitches(): Set<string> {
+  const raw = getEnv().KILL_SWITCHES ?? "";
   return new Set(
     raw
       .split(",")
@@ -54,9 +76,29 @@ export function isFeatureEnabled(flag: FeatureFlag | string): boolean {
   return getEnabledFeatureFlags().has(flag);
 }
 
+export function isKillSwitchActive(switchName: KillSwitch | string): boolean {
+  return getKillSwitches().has(switchName);
+}
+
+/** Combined gate: kill switch wins over feature flags. */
+export function isCapabilityEnabled(options: {
+  feature?: FeatureFlag | string;
+  killSwitch?: KillSwitch | string;
+}): boolean {
+  if (options.killSwitch && isKillSwitchActive(options.killSwitch)) {
+    return false;
+  }
+  if (options.feature && !isFeatureEnabled(options.feature)) {
+    return false;
+  }
+  return true;
+}
+
 export function getAppConfig() {
+  const env = getEnv();
   return {
-    name: process.env.NEXT_PUBLIC_APP_NAME ?? "Project Lab",
-    url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+    name: env.NEXT_PUBLIC_APP_NAME,
+    url: env.NEXT_PUBLIC_APP_URL,
+    nodeEnv: env.NODE_ENV,
   };
 }

@@ -1,5 +1,6 @@
--- Project Lab initial schema (Supabase / PostgreSQL)
--- Apply via Supabase SQL editor or `supabase db push` when project is linked.
+-- Project Lab foundation schema (Supabase / PostgreSQL)
+-- Apply via Supabase SQL editor when the project is linked.
+-- Payments deferred — no payments table in foundation.
 
 create extension if not exists "pgcrypto";
 
@@ -27,7 +28,6 @@ create table if not exists experiments (
     check (visibility in ('public','limited','private')),
   requires_auth boolean not null default false,
   uses_ai boolean not null default false,
-  uses_payments boolean not null default false,
   daily_global_limit integer,
   launched_at timestamptz,
   archived_at timestamptz,
@@ -104,18 +104,6 @@ create table if not exists rewards (
   type text not null,
   reference text,
   granted_at timestamptz not null default now()
-);
-
-create table if not exists payments (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references users(id) on delete set null,
-  experiment_id uuid references experiments(id) on delete set null,
-  product_id text not null,
-  provider_reference text,
-  amount numeric(12, 2) not null,
-  currency text not null default 'IDR',
-  status text not null default 'pending',
-  created_at timestamptz not null default now()
 );
 
 create index if not exists ideas_status_created_idx on ideas (status, created_at desc);

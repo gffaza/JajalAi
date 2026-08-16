@@ -3,7 +3,6 @@ export interface AITextInput {
   system?: string;
   maxTokens?: number;
   temperature?: number;
-  /** Experiment or feature attribution for cost tracking */
   experimentId?: string;
   userId?: string;
 }
@@ -11,6 +10,7 @@ export interface AITextInput {
 export interface AITextOutput {
   text: string;
   model: string;
+  provider: string;
   inputTokens?: number;
   outputTokens?: number;
   estimatedCostUsd?: number;
@@ -18,6 +18,52 @@ export interface AITextOutput {
 
 export interface AIProvider {
   generateText(input: AITextInput): Promise<AITextOutput>;
+}
+
+/** Lightweight cost event — no dashboard required. */
+export interface AiCostRecord {
+  experimentId?: string;
+  provider: string;
+  model: string;
+  estimatedCostUsd: number;
+  inputTokens?: number;
+  outputTokens?: number;
+  at: string;
+}
+
+export type AiCostRecorder = (record: AiCostRecord) => void;
+
+const costLog: AiCostRecord[] = [];
+let externalRecorder: AiCostRecorder | null = null;
+
+export function setAiCostRecorder(recorder: AiCostRecorder | null): void {
+  externalRecorder = recorder;
+}
+
+export function recordAiCost(
+  input: Omit<AiCostRecord, "at"> & { at?: string },
+): AiCostRecord {
+  const record: AiCostRecord = {
+    experimentId: input.experimentId,
+    provider: input.provider,
+    model: input.model,
+    estimatedCostUsd: input.estimatedCostUsd,
+    inputTokens: input.inputTokens,
+    outputTokens: input.outputTokens,
+    at: input.at ?? new Date().toISOString(),
+  };
+  costLog.push(record);
+  externalRecorder?.(record);
+  return record;
+}
+
+export function getAiCostRecords(): readonly AiCostRecord[] {
+  return costLog;
+}
+
+export function __resetAiCostLogForTests(): void {
+  costLog.length = 0;
+  externalRecorder = null;
 }
 
 export class AIError extends Error {
@@ -38,19 +84,19 @@ export class AIError extends Error {
 const DEFAULT_MAX_PROMPT_CHARS = 4_000;
 const DEFAULT_MAX_TOKENS = 512;
 
-/** Rough OpenAI-class pricing heuristic for cost dashboards (USD). */
 function estimateCostUsd(
   model: string,
   inputTokens: number,
   outputTokens: number,
 ): number {
-  // Conservative defaults for gpt-4o-mini class models
   const inputPer1k = model.includes("gpt-4o") ? 0.00015 : 0.0005;
   const outputPer1k = model.includes("gpt-4o") ? 0.0006 : 0.0015;
   return (inputTokens / 1000) * inputPer1k + (outputTokens / 1000) * outputPer1k;
 }
 
 export class OpenAICompatibleProvider implements AIProvider {
+  readonly providerName = "openai-compatible";
+
   constructor(
     private readonly apiKey: string,
     private readonly baseUrl: string,
@@ -92,10 +138,7 @@ export class OpenAICompatibleProvider implements AIProvider {
       });
 
       if (!res.ok) {
-        throw new AIError(
-          `Provider returned ${res.status}`,
-          "provider_error",
-        );
+        throw new AIError(`Provider returned ${res.status}`, "provider_error");
       }
 
       const data = (await res.json()) as {
@@ -108,13 +151,24 @@ export class OpenAICompatibleProvider implements AIProvider {
       const inputTokens = data.usage?.prompt_tokens ?? 0;
       const outputTokens = data.usage?.completion_tokens ?? 0;
       const model = data.model ?? this.model;
+      const estimatedCostUsd = estimateCostUsd(model, inputTokens, outputTokens);
+
+      recordAiCost({
+        experimentId: input.experimentId,
+        provider: this.providerName,
+        model,
+        estimatedCostUsd,
+        inputTokens,
+        outputTokens,
+      });
 
       return {
         text,
         model,
+        provider: this.providerName,
         inputTokens,
         outputTokens,
-        estimatedCostUsd: estimateCostUsd(model, inputTokens, outputTokens),
+        estimatedCostUsd,
       };
     } catch (err) {
       if (err instanceof AIError) throw err;
@@ -129,14 +183,26 @@ export class OpenAICompatibleProvider implements AIProvider {
 }
 
 export class NoopAIProvider implements AIProvider {
+  readonly providerName = "noop";
+
   async generateText(input: AITextInput): Promise<AITextOutput> {
-    return {
+    const output: AITextOutput = {
       text: `[AI not configured] Echo: ${input.prompt.slice(0, 120)}`,
       model: "noop",
+      provider: this.providerName,
       inputTokens: 0,
       outputTokens: 0,
       estimatedCostUsd: 0,
     };
+    recordAiCost({
+      experimentId: input.experimentId,
+      provider: this.providerName,
+      model: output.model,
+      estimatedCostUsd: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+    });
+    return output;
   }
 }
 
@@ -156,7 +222,6 @@ export function getAIProvider(): AIProvider {
   return provider;
 }
 
-/** Test helper — reset singleton between tests. */
 export function __resetAIProviderForTests(): void {
   provider = null;
 }

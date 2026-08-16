@@ -1,11 +1,12 @@
 "use server";
 
 import { track } from "@project-lab/analytics";
-import { isFeatureEnabled } from "@project-lab/config";
+import { isCapabilityEnabled } from "@project-lab/config";
 import { assertPayloadSize } from "@project-lab/rate-limit";
 import { revalidatePath } from "next/cache";
 import { getOrCreateIdentity } from "@/lib/identity";
-import { submitIdea } from "@/lib/ideas-store";
+import { getIdeasRepository } from "@/lib/ideas-store";
+import { logger } from "@/lib/logger";
 
 export type IdeaActionState = {
   ok: boolean;
@@ -16,7 +17,12 @@ export async function submitIdeaAction(
   _prev: IdeaActionState,
   formData: FormData,
 ): Promise<IdeaActionState> {
-  if (!isFeatureEnabled("idea.submission")) {
+  if (
+    !isCapabilityEnabled({
+      feature: "idea.submission",
+      killSwitch: "ideas",
+    })
+  ) {
     return { ok: false, message: "Idea submission is temporarily disabled." };
   }
 
@@ -24,32 +30,51 @@ export async function submitIdeaAction(
   const category = String(formData.get("category") ?? "").trim() || undefined;
 
   if (text.length < 8) {
-    return { ok: false, message: "Give me a bit more — at least a short sentence." };
+    return {
+      ok: false,
+      message: "Give me a bit more — at least a short sentence.",
+    };
   }
   if (text.length > 500) {
     return { ok: false, message: "Keep it under 500 characters." };
   }
 
-  assertPayloadSize(new TextEncoder().encode(text).byteLength);
+  try {
+    assertPayloadSize(new TextEncoder().encode(text).byteLength);
+  } catch {
+    return { ok: false, message: "Payload too large." };
+  }
 
-  const identity = await getOrCreateIdentity();
-  const idea = submitIdea({
-    text,
-    category,
-    anonymousId: identity.anonymousId,
-    authorUserId: identity.userId,
-  });
+  try {
+    const identity = await getOrCreateIdentity();
+    const repo = getIdeasRepository();
+    const idea = await repo.submitIdea({
+      text,
+      category,
+      anonymousId: identity.anonymousId,
+      authorUserId: identity.userId,
+    });
 
-  track("idea_submitted", {
-    idea_id: idea.id,
-    category: category ?? null,
-    distinct_id: identity.userId ?? identity.anonymousId,
-  });
+    track("idea_submitted", {
+      idea_id: idea.id,
+      category: category ?? null,
+      distinct_id: identity.userId ?? identity.anonymousId,
+      persistence: repo.kind,
+    });
 
-  revalidatePath("/ideas");
-  return {
-    ok: true,
-    message:
-      "Got it. Your idea is pending moderation before it shows publicly.",
-  };
+    revalidatePath("/ideas");
+    return {
+      ok: true,
+      message:
+        "Got it. Your idea is pending moderation before it shows publicly.",
+    };
+  } catch (err) {
+    logger.error("idea_submit_failed", {
+      error: err instanceof Error ? err.message : "unknown",
+    });
+    return {
+      ok: false,
+      message: "Could not save your idea. Please try again later.",
+    };
+  }
 }

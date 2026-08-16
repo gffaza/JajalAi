@@ -1,10 +1,10 @@
-import type { ExperimentDefinition } from "@project-lab/experiment-001/definition";
-import { experiment001Definition } from "@project-lab/experiment-001/definition";
+import type { ExperimentDefinition } from "@project-lab/config";
 
-/** Canonical registry — add new experiments here as they ship. */
-export const experimentRegistry: ExperimentDefinition[] = [
-  experiment001Definition,
-];
+/**
+ * Canonical experiment registry.
+ * Starts empty — add definitions only when an approved experiment ships.
+ */
+export const experimentRegistry: ExperimentDefinition[] = [];
 
 export function getExperimentBySlug(
   slug: string,

@@ -60,7 +60,6 @@ export interface ExperimentRow {
   visibility: ExperimentVisibility;
   requires_auth: boolean;
   uses_ai: boolean;
-  uses_payments: boolean;
   daily_global_limit: number | null;
   launched_at: string | null;
   archived_at: string | null;
@@ -95,16 +94,4 @@ export interface RewardRow {
   type: string;
   reference: string | null;
   granted_at: string;
-}
-
-export interface PaymentRow {
-  id: string;
-  user_id: string | null;
-  experiment_id: string | null;
-  product_id: string;
-  provider_reference: string | null;
-  amount: number;
-  currency: string;
-  status: string;
-  created_at: string;
 }

@@ -2,18 +2,17 @@
 
 Modular monolith. See [PROJECT-LAB.md](../PROJECT-LAB.md) and [docs/decisions/](./decisions/).
 
-## Runtime shape
+## Runtime
 
-- `apps/web` — Next.js App Router Lab shell + experiment routes
-- `experiments/*` — experiment logic + `ExperimentDefinition`
+- `apps/web` — Lab shell, shadcn/ui, ideas flow, empty experiment registry
 - `packages/*` — shared platform capabilities
+- `experiments/` — placeholder until foundation approval
 
-## Data
+## Persistence
 
-PostgreSQL schema: `packages/database/migrations/001_initial.sql`.
-
-Local foundation uses an in-memory ideas store until Supabase env vars are set.
+- Production: Supabase required (`assertProductionPersistenceReady`)
+- Development without Supabase: explicit `MemoryIdeasRepository` (warned in logs)
 
 ## Guardrails
 
-Centralized in `@project-lab/config` + `@project-lab/rate-limit`.
+Centralized in `@project-lab/config` + `@project-lab/rate-limit` + AI cost recording in `@project-lab/ai`.

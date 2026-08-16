@@ -2,25 +2,25 @@
 
 ## Context
 
-PROJECT-LAB.md recommends a React framework with strong server/client separation, TypeScript, utility-first CSS, and reusable accessible UI. Stable versions must be verified before locking.
+PROJECT-LAB.md recommends a React framework with strong server/client separation, TypeScript, utility-first CSS, and reusable accessible UI.
 
 ## Decision
 
 - **Framework:** Next.js 16 (App Router) + React 19
 - **Language:** TypeScript (strict)
 - **Styling:** Tailwind CSS v4
-- **UI primitives:** shadcn/ui-compatible components in `@project-lab/ui`
+- **UI primitives:** shadcn/ui in `apps/web` only (no separate UI package)
 - **Monorepo:** pnpm workspaces + Turborepo
 
 ## Alternatives considered
 
-- Remix / Astro — weaker fit for server actions + experiment routing in one modular monolith
-- CSS Modules only — slower shared design-system velocity
+- Shared `@project-lab/ui` package — removed; no proven cross-app need yet
+- Remix / Astro — weaker fit for this monolith
 
 ## Why
 
-Matches the blueprint defaults, Vercel deployment path, and RSC-first philosophy for a modular monolith.
+Matches blueprint defaults and keeps one UI system.
 
 ## Consequences
 
-All Lab shell and experiment routes live in `apps/web`. Shared UI ships from `packages/ui`. Dependency upgrades should be coordinated at the workspace root.
+Add shadcn components under `apps/web/src/components/ui`. Shared packages stay logic-only.

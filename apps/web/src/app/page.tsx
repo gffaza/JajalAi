@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Badge } from "@project-lab/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { listLiveExperiments } from "@/lib/experiment-registry";
 
 export const metadata: Metadata = {
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const featured = listLiveExperiments()[0];
+  const live = listLiveExperiments();
 
   return (
     <div>
@@ -21,53 +23,56 @@ export default function HomePage() {
           result, suggest the next one.
         </p>
         <div className="lab-cta-row">
-          {featured ? (
-            <Link href={`/experiments/${featured.slug}`}>
-              <Button>Try {featured.name}</Button>
-            </Link>
-          ) : null}
-          <Link href="/ideas">
-            <Button variant="secondary">Submit an idea</Button>
-          </Link>
+          <Button asChild>
+            <Link href="/ideas">Submit an idea</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href="/experiments">Browse experiments</Link>
+          </Button>
         </div>
       </section>
-
-      {featured ? (
-        <section className="lab-section">
-          <h2>Featured experiment</h2>
-          <p>Start here — the newest live run.</p>
-          <Link href={`/experiments/${featured.slug}`} className="lab-experiment-link">
-            <Badge>{featured.status}</Badge>
-            <h3>{featured.name}</h3>
-            <p>{featured.description}</p>
-          </Link>
-        </section>
-      ) : null}
 
       <section className="lab-section">
         <h2>Live experiments</h2>
         <p>Everything currently open to the public.</p>
-        <div className="lab-grid">
-          {listLiveExperiments().map((exp) => (
-            <Link
-              key={exp.id}
-              href={`/experiments/${exp.slug}`}
-              className="lab-experiment-link"
+        {live.length === 0 ? (
+          <Card>
+            <p
+              style={{
+                fontFamily: "var(--lab-font-display)",
+                margin: 0,
+                fontSize: "1.15rem",
+              }}
             >
-              <Badge>{exp.category}</Badge>
-              <h3>{exp.name}</h3>
-              <p>{exp.description}</p>
-            </Link>
-          ))}
-        </div>
+              No live experiments yet
+            </p>
+            <p style={{ color: "var(--lab-muted)", marginBottom: 0 }}>
+              The registry is empty until the first approved experiment ships.
+            </p>
+          </Card>
+        ) : (
+          <div className="lab-grid">
+            {live.map((exp) => (
+              <Link
+                key={exp.id}
+                href={`/experiments/${exp.slug}`}
+                className="lab-experiment-link"
+              >
+                <Badge>{exp.category}</Badge>
+                <h3>{exp.name}</h3>
+                <p>{exp.description}</p>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="lab-section">
         <h2>Submit an idea</h2>
         <p>Community ideas can become the next experiment.</p>
-        <Link href="/ideas">
-          <Button>Give me your idea</Button>
-        </Link>
+        <Button asChild>
+          <Link href="/ideas">Give me your idea</Link>
+        </Button>
       </section>
 
       <section className="lab-section">

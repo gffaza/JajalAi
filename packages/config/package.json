@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./env": "./src/env.ts",
+    "./experiment": "./src/experiment.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "echo \"lint ok\"",
-    "test": "echo \"no tests\""
+    "test": "node --import tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "zod": "^3.25.28"
   },
   "devDependencies": {
+    "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
 }

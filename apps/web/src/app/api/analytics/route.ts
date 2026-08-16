@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
 import { track, type AnalyticsEvent } from "@project-lab/analytics";
+import { isKillSwitchActive } from "@project-lab/config";
 import { assertPayloadSize } from "@project-lab/rate-limit";
+import { logger } from "@/lib/logger";
 
 export async function POST(request: Request) {
+  if (isKillSwitchActive("analytics")) {
+    return NextResponse.json({ ok: false, reason: "disabled" }, { status: 503 });
+  }
+
   const raw = await request.text();
-  assertPayloadSize(new TextEncoder().encode(raw).byteLength);
+  try {
+    assertPayloadSize(new TextEncoder().encode(raw).byteLength);
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 413 });
+  }
 
   let body: { event?: string; properties?: Record<string, unknown> };
   try {
@@ -13,7 +23,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
-  if (!body.event || typeof body.event !== "string") {
+  if (!body.event || typeof body.event !== "string" || body.event.length > 80) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
@@ -32,5 +42,6 @@ export async function POST(request: Request) {
   }
 
   track(body.event as AnalyticsEvent, props);
+  logger.debug("analytics_event", { event: body.event });
   return NextResponse.json({ ok: true });
 }

@@ -1,7 +1,9 @@
 "use client";
 
-import { Button } from "@project-lab/ui";
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   submitIdeaAction,
   type IdeaActionState,
@@ -14,9 +16,10 @@ export function IdeaSubmitForm() {
 
   return (
     <form action={action} className="lab-form">
-      <label>
+      <Label htmlFor="idea-text">
         Build an app that…
-        <textarea
+        <Textarea
+          id="idea-text"
           name="text"
           required
           minLength={8}
@@ -24,10 +27,15 @@ export function IdeaSubmitForm() {
           rows={4}
           placeholder="…tells me if my houseplant is judging me."
         />
-      </label>
-      <label>
+      </Label>
+      <Label htmlFor="idea-category">
         Category (optional)
-        <select name="category" defaultValue="">
+        <select
+          id="idea-category"
+          name="category"
+          defaultValue=""
+          className="flex h-11 w-full rounded-[10px] border border-[color-mix(in_srgb,var(--lab-ink)_15%,transparent)] bg-[var(--lab-bg-elevated)] px-3 text-sm text-[var(--lab-ink)]"
+        >
           <option value="">Pick one</option>
           <option value="fun">Fun</option>
           <option value="ai">AI</option>
@@ -35,12 +43,17 @@ export function IdeaSubmitForm() {
           <option value="utility">Utility</option>
           <option value="other">Other</option>
         </select>
-      </label>
+      </Label>
       <Button type="submit" disabled={pending}>
         {pending ? "Sending…" : "Give me your idea"}
       </Button>
       {state.message ? (
-        <p role="status" style={{ color: state.ok ? "var(--lab-accent)" : "var(--lab-danger)" }}>
+        <p
+          role="status"
+          style={{
+            color: state.ok ? "var(--lab-accent)" : "var(--lab-danger)",
+          }}
+        >
           {state.message}
         </p>
       ) : null}

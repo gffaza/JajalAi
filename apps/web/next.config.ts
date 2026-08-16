@@ -7,10 +7,7 @@ const nextConfig: NextConfig = {
     "@project-lab/auth",
     "@project-lab/config",
     "@project-lab/database",
-    "@project-lab/experiment-001",
-    "@project-lab/payments",
     "@project-lab/rate-limit",
-    "@project-lab/ui",
   ],
 };
 

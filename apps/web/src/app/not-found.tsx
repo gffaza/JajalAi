@@ -1,18 +1,27 @@
 import Link from "next/link";
-import { EmptyState, Button } from "@project-lab/ui";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default function NotFound() {
   return (
     <section className="lab-section" style={{ borderTop: "none" }}>
-      <EmptyState
-        title="Experiment not found"
-        description="That slug isn’t in the registry — or it’s still private."
-      />
-      <div style={{ marginTop: "1rem" }}>
-        <Link href="/experiments">
-          <Button>Browse experiments</Button>
-        </Link>
-      </div>
+      <Card>
+        <p
+          style={{
+            fontFamily: "var(--lab-font-display)",
+            fontSize: "1.25rem",
+            margin: 0,
+          }}
+        >
+          Experiment not found
+        </p>
+        <p style={{ color: "var(--lab-muted)" }}>
+          That slug isn’t in the registry — or it’s still private.
+        </p>
+        <Button asChild>
+          <Link href="/experiments">Browse experiments</Link>
+        </Button>
+      </Card>
     </section>
   );
 }

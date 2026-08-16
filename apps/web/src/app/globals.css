@@ -1,7 +1,17 @@
 @import "tailwindcss";
-@import "@project-lab/ui/styles.css";
 
 :root {
+  --lab-bg: #0f1a17;
+  --lab-bg-elevated: #162420;
+  --lab-surface: #1c2e29;
+  --lab-ink: #f2f7f4;
+  --lab-muted: #9bb5ab;
+  --lab-accent: #3dd6c6;
+  --lab-accent-2: #f0b429;
+  --lab-danger: #ff6b6b;
+  --lab-radius: 12px;
+  --lab-font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", Georgia, serif;
+  --lab-font-body: "Sora Variable", "Sora", "Avenir Next", system-ui, sans-serif;
   --background: var(--lab-bg);
   --foreground: var(--lab-ink);
 }
@@ -143,68 +153,9 @@ a {
   max-width: 36rem;
 }
 
-.lab-form label {
-  display: grid;
-  gap: 0.35rem;
-  font-size: 0.9rem;
-  color: var(--lab-muted);
-}
-
-.lab-form textarea,
-.lab-form input,
-.lab-form select {
-  width: 100%;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--lab-ink) 15%, transparent);
-  background: var(--lab-bg-elevated);
-  color: var(--lab-ink);
-  padding: 0.75rem 0.9rem;
-  font: inherit;
-}
-
-.lab-form textarea:focus-visible,
-.lab-form input:focus-visible,
-.lab-form select:focus-visible {
-  outline: 2px solid var(--lab-accent);
-  outline-offset: 1px;
-}
-
 .lab-footer {
   padding: 2rem 0 3rem;
   color: var(--lab-muted);
   font-size: 0.85rem;
   border-top: 1px solid color-mix(in srgb, var(--lab-ink) 10%, transparent);
-}
-
-.lab-quiz {
-  display: grid;
-  gap: 1.25rem;
-  max-width: 40rem;
-}
-
-.lab-options {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.lab-option {
-  text-align: left;
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--lab-ink) 14%, transparent);
-  background: var(--lab-bg-elevated);
-  color: var(--lab-ink);
-  font: inherit;
-  cursor: pointer;
-}
-
-.lab-option:hover,
-.lab-option[aria-pressed="true"] {
-  border-color: var(--lab-accent);
-  background: color-mix(in srgb, var(--lab-accent) 12%, var(--lab-bg-elevated));
-}
-
-.lab-progress {
-  color: var(--lab-muted);
-  font-size: 0.9rem;
 }
